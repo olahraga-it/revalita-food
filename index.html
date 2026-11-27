@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Revalita Food And Drink - Pesan Take Away</title>
+    <meta name="description" content="Pesan menu Revalita Food And Drink untuk take away. Ayam geprek, mie, minuman segar. Bayar QRIS, kirim pesanan lewat WhatsApp.">
+    <meta name="theme-color" content="#ea580c">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Revalita">
+
+    <!-- Sambungan awal ke server data & gambar -->
+    <link rel="preconnect" href="https://script.google.com" crossorigin>
+    <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+    <link rel="preconnect" href="https://image2url.com">
+    <link rel="preconnect" href="https://lh3.googleusercontent.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
+    <!-- CSS statis (Tailwind sudah dikompilasi, tanpa CDN runtime) -->
+    <link rel="stylesheet" href="./css/style.css">
+    <!-- Ikon & font dimuat tanpa memblokir tampilan -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+
+    <script src="./js/config.js"></script>
+    <script src="./js/app.js" defer></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+    <!-- Notifikasi singkat -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Bilah info (offline / konfigurasi / versi baru) -->
+    <div id="topbar" class="hidden fixed top-0 inset-x-0 z-[120] text-center text-xs font-medium px-4 py-2"></div>
+
+    <!-- ===================== TAMPILAN PELANGGAN ===================== -->
+    <div id="customer-view" class="pb-28">
+
+        <header class="hero text-white pt-8 pb-12 px-4 rounded-b-3xl shadow-lg relative overflow-hidden">
+            <button id="btn-install" type="button" class="hidden absolute top-3 right-3 z-20 bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/30">
+                <i class="fas fa-download mr-1"></i> Pasang Aplikasi
+            </button>
+            <div class="max-w-3xl mx-auto relative z-10 flex flex-col items-center text-center">
+                <div class="w-28 h-28 bg-white rounded-full flex items-center justify-center shadow-lg mb-4 border-4 border-white overflow-hidden">
+                    <img src="https://image2url.com/r2/default/files/1772942282802-9206f4b3-28f7-439c-9425-8b13540d196d.jpg" alt="Logo Revalita Food" class="w-full h-full object-cover" fetchpriority="high" decoding="async" onerror="this.src='./icons/icon-192.png'">
+                </div>
+                <h1 class="text-3xl font-bold tracking-tight mb-2">Revalita Food &amp; Drink</h1>
+                <p class="text-brand-100 text-sm md:text-base mb-2">Lezat, Cepat, dan Menggugah Selera. Pesan Take Away sekarang!</p>
+                <p class="text-white text-xs md:text-sm mb-4 px-4 max-w-md leading-relaxed">
+                    <i class="fas fa-map-marker-alt text-brand-100 mr-1"></i> <span id="store-address">Jl. Raya Dasuk, Desa Kerta Timur (Sebelah Timur Kantor Kecamatan Dasuk)</span>
+                </p>
+                <div class="flex flex-wrap justify-center gap-2">
+                    <span class="inline-flex items-center gap-2 bg-brand-700/50 px-4 py-1.5 rounded-full text-sm backdrop-blur-sm">
+                        <i class="fas fa-clock text-brand-100"></i> Buka: <span id="store-hours">10:00 - 21:00 WIB</span>
+                    </span>
+                    <span id="store-status" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold bg-green-500/90">
+                        <span class="w-2 h-2 rounded-full bg-white"></span> <span>Buka</span>
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-3xl mx-auto px-4 -mt-6 relative z-20">
+
+            <div id="announce" class="hidden mb-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-4 py-3 text-sm flex gap-2 items-start shadow-sm">
+                <i class="fas fa-bullhorn mt-0.5"></i><span id="announce-text"></span>
+            </div>
+
+            <!-- Filter kategori + cari -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-2 mb-6 sticky top-2 z-30">
+                <div class="flex gap-2 overflow-x-auto no-scrollbar" id="filter-bar">
+                    <button type="button" data-cat="Semua" class="filter-btn active">Semua Menu</button>
+                    <button type="button" data-cat="Makanan" class="filter-btn">🥘 Makanan</button>
+                    <button type="button" data-cat="Minuman" class="filter-btn">🍹 Minuman</button>
+                    <button type="button" data-cat="Snack" class="filter-btn">🍟 Snack</button>
+                    <button type="button" data-cat="Catering" class="filter-btn">🍱 Catering</button>
+                </div>
+                <div class="relative mt-2">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                    <input id="menu-search" type="search" placeholder="Cari menu…" autocomplete="off" class="w-full text-base pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500">
+                </div>
+            </div>
+
+            <!-- Daftar menu (kerangka tampil sampai data siap) -->
+            <div id="menu-container" class="grid grid-cols-2 md:grid-cols-3 gap-4" aria-live="polite">
+                <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
+                <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
+            </div>
+            <div id="menu-empty" class="hidden text-center text-gray-500 text-sm py-10">
+                <i class="fas fa-utensils text-3xl text-gray-300 mb-3 block"></i>Menu tidak ditemukan.
+            </div>
+
+            <!-- Berita & promo -->
+            <section id="news-section" class="mt-10 mb-8 hidden">
+                <h2 class="text-xl font-bold text-gray-800 border-l-4 border-brand-500 pl-3 mb-4">Berita &amp; Promo</h2>
+                <div id="news-container" class="flex flex-col gap-4"></div>
+            </section>
+        </main>
+
+        <footer class="max-w-3xl mx-auto text-center pt-10 pb-6 px-4 text-xs md:text-sm text-gray-400">
+            <p>Gambar tema oleh <span class="font-semibold text-gray-500">hd.dsk</span></p>
+            <p class="mt-1 text-[10px] text-gray-300">&copy; 2026 Revalita Food And Drink · v<span id="app-version">2.0.0</span></p>
+        </footer>
+    </div>
+
+    <!-- Bilah keranjang melayang -->
+    <div id="floating-cart" class="cart-bar fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 shadow-[0_-4px_15px_rgba(0,0,0,0.05)] p-4 z-40">
+        <div class="max-w-3xl mx-auto w-full flex items-center justify-between gap-3">
+            <div>
+                <p class="text-xs text-gray-500 font-medium mb-0.5">Total Pesanan (<span id="cart-count">0</span> item)</p>
+                <p class="text-lg font-bold text-brand-600" id="cart-total">Rp 0</p>
+            </div>
+            <button type="button" data-act="open-cart" class="bg-brand-600 hover:bg-brand-700 text-white px-6 py-2.5 rounded-xl font-medium shadow-md flex items-center gap-2 transition-colors">
+                <i class="fas fa-shopping-basket"></i> Lihat Keranjang
+            </button>
+        </div>
+    </div>
+
+    <!-- Tombol WhatsApp melayang -->
+    <a href="#" id="wa-float" data-act="contact" class="fixed bottom-24 right-4 bg-green-500 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg hover:bg-green-600 transition-colors z-30" aria-label="Hubungi Admin lewat WhatsApp">
+        <i class="fab fa-whatsapp text-2xl"></i>
+    </a>
+
+    <!-- MODAL BERITA -->
+    <div id="news-modal" class="modal z-[60]" aria-hidden="true">
+        <div class="modal-backdrop" data-act="close-modal"></div>
+        <div class="modal-panel md:max-w-2xl h-[90vh] md:h-auto md:max-h-[85vh] bg-white" role="dialog" aria-modal="true" aria-labelledby="news-detail-title">
+            <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center shrink-0">
+                <h2 class="text-lg font-bold text-gray-800"><i class="far fa-newspaper text-brand-500 mr-2"></i> Info Terbaru</h2>
+                <button type="button" data-act="close-modal" class="icon-btn" aria-label="Tutup"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="overflow-y-auto flex-1 custom-scrollbar pb-6">
+                <img id="news-detail-image" src="" alt="" class="w-full h-48 md:h-64 object-cover bg-gray-100" decoding="async">
+                <div class="p-5 md:p-6">
+                    <h1 id="news-detail-title" class="text-xl md:text-2xl font-bold text-gray-800 mb-3 leading-tight"></h1>
+                    <div class="flex items-center justify-between mb-6 border-b border-gray-100 pb-4 gap-3">
+                        <span id="news-detail-date" class="text-sm font-medium text-brand-600"></span>
+                        <button type="button" data-act="share-news" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-2 shadow-sm">
+                            <i class="fas fa-share-alt"></i> Bagikan Link
+                        </button>
+                    </div>
+                    <div id="news-detail-content" class="text-sm md:text-base text-gray-700 leading-relaxed whitespace-pre-wrap"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KERANJANG -->
+    <div id="cart-modal" class="modal z-50" aria-hidden="true">
+        <div class="modal-backdrop" data-act="close-modal"></div>
+        <div class="modal-panel md:max-w-md max-h-[88vh] bg-gray-50" role="dialog" aria-modal="true" aria-label="Keranjang">
+            <div class="bg-white px-5 py-4 border-b border-gray-100 flex justify-between items-center shrink-0 rounded-t-3xl md:rounded-t-2xl">
+                <h2 class="text-lg font-bold text-gray-800"><i class="fas fa-shopping-basket text-brand-500 mr-2"></i> Keranjang Anda</h2>
+                <button type="button" data-act="close-modal" class="icon-btn" aria-label="Tutup"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-5 overflow-y-auto flex-1 min-h-0 custom-scrollbar">
+                <div id="cart-items" class="space-y-3 mb-3"></div>
+                <div class="text-right mb-5"><button type="button" data-act="clear-cart" class="text-xs text-gray-400 hover:text-red-500"><i class="fas fa-trash-alt mr-1"></i> Kosongkan keranjang</button></div>
+
+                <div id="closed-note" class="hidden mb-4 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3 text-sm">
+                    <i class="fas fa-store-slash mr-1"></i> Toko sedang <b>tutup</b>. Pesanan belum bisa dikirim. Silakan kembali di jam buka.
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm mb-5">
+                    <h3 class="text-sm font-bold text-gray-800 mb-3"><i class="fas fa-user-edit text-brand-500 mr-1"></i> Data Pemesan</h3>
+                    <div class="space-y-3">
+                        <input type="text" id="customer-name" maxlength="60" placeholder="Nama Anda" autocomplete="name" class="input">
+                        <textarea id="customer-notes" maxlength="300" placeholder="Catatan (Misal: Pedas, es dipisah, dll)" rows="2" class="input"></textarea>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm text-center">
+                    <h3 class="text-sm font-bold text-gray-800 mb-1"><i class="fas fa-qrcode text-brand-500 mr-1"></i> Scan QRIS</h3>
+                    <p class="text-xs text-gray-500 mb-3">Silakan scan dan <b>masukkan nominal berikut</b> ke aplikasi Anda:</p>
+                    <div class="bg-brand-50 py-2 px-3 rounded-lg mb-3 border border-brand-100">
+                        <span class="text-xs text-brand-700 block mb-1">Nominal yang harus dibayar:</span>
+                        <span class="text-xl font-bold text-brand-600" id="qr-total">Rp 0</span>
+                    </div>
+                    <div class="flex justify-center mb-3 min-h-[192px]">
+                        <img id="qr-img" src="" alt="QRIS Revalita" class="w-48 h-48 md:w-56 md:h-56 object-contain border border-gray-200 rounded-lg shadow-sm bg-white">
+                    </div>
+                    <p class="text-xs text-gray-500 italic">*Screenshot QR ini, lalu kirim bukti transfer ke WhatsApp Admin.</p>
+                </div>
+            </div>
+            <div class="bg-white p-5 border-t border-gray-100 shrink-0 md:rounded-b-2xl safe-bottom">
+                <button type="button" id="btn-checkout" data-act="checkout" class="w-full bg-green-500 hover:bg-green-600 disabled:bg-gray-300 disabled:shadow-none text-white font-bold py-3 rounded-xl flex justify-center items-center gap-2 shadow-lg shadow-green-500/30 transition-all active:scale-95">
+                    <i class="fab fa-whatsapp text-xl"></i> Kirim Pesanan &amp; Bukti Transfer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== LOGIN ADMIN ===================== -->
+    <div id="admin-login-view" class="hidden fixed inset-0 bg-gray-100 z-[200] flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-sm text-center border border-gray-100">
+            <div class="w-16 h-16 bg-brand-50 text-brand-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl shadow-inner">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Admin Login</h2>
+            <p class="text-xs text-gray-500 mb-6">Masuk dengan email &amp; kata sandi dari log setup.</p>
+            <form id="admin-login-form" novalidate>
+                <div class="mb-4 text-left">
+                    <label for="login-email" class="block text-xs font-bold text-gray-600 mb-1">Email Admin</label>
+                    <input type="email" id="login-email" class="input-admin" required placeholder="Masukkan email" autocomplete="username">
+                </div>
+                <div class="mb-6 text-left">
+                    <label for="login-password" class="block text-xs font-bold text-gray-600 mb-1">Password</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" class="input-admin pr-11" required placeholder="••••••••" autocomplete="current-password">
+                        <button type="button" data-act="toggle-pass" data-target="login-password" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 w-8 h-8" aria-label="Tampilkan sandi"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <button type="submit" id="btn-login" class="w-full bg-brand-500 text-white font-bold py-3 rounded-xl hover:bg-brand-600 transition shadow-lg shadow-brand-500/30 active:scale-95 flex items-center justify-center gap-2">
+                    Masuk ke Dashboard
+                </button>
+                <button type="button" data-act="exit-admin" class="w-full mt-3 text-gray-500 font-medium py-2 text-sm hover:text-gray-700 transition">
+                    Kembali ke Beranda
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================== PANEL ADMIN ===================== -->
+    <div id="admin-view" class="hidden fixed inset-0 bg-gray-100 z-[190] overflow-y-auto pb-24">
+        <div class="max-w-3xl mx-auto p-4 pt-6 md:pt-10">
+            <div class="flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm mb-4 border border-gray-200 gap-3">
+                <div class="min-w-0">
+                    <h1 class="text-xl font-bold text-gray-800"><i class="fas fa-cloud text-brand-500 mr-2"></i> Cloud Admin</h1>
+                    <p class="text-xs text-gray-500 truncate" id="admin-email"></p>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <button type="button" data-act="admin-refresh" class="icon-btn" title="Muat ulang data" aria-label="Muat ulang data"><i class="fas fa-sync-alt" id="admin-refresh-icon"></i></button>
+                    <button type="button" data-act="exit-admin" class="icon-btn" title="Ke halaman pelanggan" aria-label="Ke halaman pelanggan"><i class="fas fa-store"></i></button>
+                </div>
+            </div>
+
+            <div class="bg-green-50 border border-green-200 p-3 rounded-xl mb-5 text-xs text-green-800 flex items-start gap-2">
+                <i class="fas fa-shield-alt text-green-500 mt-0.5"></i>
+                <p>Terhubung aman ke Google Sheets. Setiap perubahan langsung tampil untuk pelanggan.</p>
+            </div>
+
+            <!-- Tab -->
+            <div class="flex gap-1 mb-5 border-b border-gray-200 overflow-x-auto no-scrollbar" role="tablist">
+                <button type="button" data-tab="menu" class="admin-tab active">Menu</button>
+                <button type="button" data-tab="news" class="admin-tab">Berita</button>
+                <button type="button" data-tab="orders" class="admin-tab">Pesanan <span id="badge-new" class="hidden ml-1 bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full"></span></button>
+                <button type="button" data-tab="settings" class="admin-tab">Pengaturan</button>
+            </div>
+
+            <!-- Tab Menu -->
+            <section id="tab-menu" class="admin-pane">
+                <button type="button" data-act="menu-new" class="w-full bg-brand-500 text-white py-3 px-2 rounded-xl font-bold hover:bg-brand-600 transition shadow-sm text-sm mb-4"><i class="fas fa-plus mr-1"></i> Tambah Menu</button>
+                <div id="admin-menu-list" class="space-y-3"></div>
+            </section>
+
+            <!-- Tab Berita -->
+            <section id="tab-news" class="admin-pane hidden">
+                <button type="button" data-act="news-new" class="w-full bg-blue-500 text-white py-3 px-2 rounded-xl font-bold hover:bg-blue-600 transition shadow-sm text-sm mb-4"><i class="fas fa-plus mr-1"></i> Tambah Berita</button>
+                <div id="admin-news-list" class="space-y-3"></div>
+            </section>
+
+            <!-- Tab Pesanan -->
+            <section id="tab-orders" class="admin-pane hidden">
+                <div class="grid grid-cols-3 gap-3 mb-4">
+                    <div class="stat"><span>Pesanan hari ini</span><b id="st-count">0</b></div>
+                    <div class="stat"><span>Omzet hari ini</span><b id="st-total">Rp 0</b></div>
+                    <div class="stat"><span>Selesai</span><b id="st-done">0</b></div>
+                </div>
+                <div class="flex gap-2 mb-4 items-center">
+                    <select id="order-filter" class="input-admin !py-2 flex-1">
+                        <option value="">Semua status</option>
+                        <option>Baru</option><option>Diproses</option><option>Selesai</option><option>Batal</option>
+                    </select>
+                    <span class="text-[11px] text-gray-400 whitespace-nowrap" id="orders-updated"></span>
+                </div>
+                <div id="admin-order-list" class="space-y-3"></div>
+            </section>
+
+            <!-- Tab Pengaturan -->
+            <section id="tab-settings" class="admin-pane hidden space-y-5">
+                <form id="settings-form" class="bg-white p-5 rounded-3xl shadow-sm border border-gray-200 space-y-4" novalidate>
+                    <h2 class="text-lg font-bold text-gray-800 border-b border-gray-100 pb-3">Info Toko</h2>
+                    <label class="flex items-center justify-between gap-3 bg-gray-50 border border-gray-200 rounded-xl p-3 cursor-pointer">
+                        <span><b class="text-sm text-gray-800 block">Toko sedang buka</b><span class="text-xs text-gray-500">Matikan saat tutup: pelanggan tidak bisa mengirim pesanan.</span></span>
+                        <input type="checkbox" id="set-open" class="switch">
+                    </label>
+                    <div><label for="set-wa" class="lbl">Nomor WhatsApp penerima pesanan</label><input id="set-wa" inputmode="numeric" class="input-admin" placeholder="6285259385869"></div>
+                    <div><label for="set-address" class="lbl">Alamat</label><input id="set-address" maxlength="200" class="input-admin"></div>
+                    <div><label for="set-hours" class="lbl">Jam buka</label><input id="set-hours" maxlength="60" class="input-admin" placeholder="10:00 - 21:00 WIB"></div>
+                    <div><label for="set-announce" class="lbl">Pengumuman di atas menu (opsional)</label><input id="set-announce" maxlength="200" class="input-admin" placeholder="Contoh: Libur setiap hari Senin"></div>
+                    <div>
+                        <label class="lbl">Gambar QRIS pembayaran</label>
+                        <input type="file" id="set-qris-file" accept="image/*" class="file-input">
+                        <div class="mt-3 bg-gray-50 p-4 rounded-xl border border-gray-200 flex justify-center">
+                            <img id="set-qris-preview" src="" alt="Pratinjau QRIS" class="h-48 w-auto object-contain rounded-lg shadow-sm bg-white">
+                        </div>
+                    </div>
+                    <button type="submit" id="btn-save-settings" class="btn-primary"><i class="fas fa-save"></i> Simpan Pengaturan</button>
+                </form>
+
+                <form id="password-form" class="bg-white p-5 rounded-3xl shadow-sm border border-gray-200 space-y-4" novalidate>
+                    <h2 class="text-lg font-bold text-gray-800 border-b border-gray-100 pb-3">Keamanan Akun</h2>
+                    <div><label for="pw-old" class="lbl">Kata sandi sekarang</label><input type="password" id="pw-old" class="input-admin" autocomplete="current-password"></div>
+                    <div><label for="pw-new" class="lbl">Kata sandi baru (min. 8 karakter)</label><input type="password" id="pw-new" class="input-admin" autocomplete="new-password"></div>
+                    <div><label for="pw-new2" class="lbl">Ulangi kata sandi baru</label><input type="password" id="pw-new2" class="input-admin" autocomplete="new-password"></div>
+                    <div><label for="pw-email" class="lbl">Email admin baru (kosongkan bila tetap)</label><input type="email" id="pw-email" class="input-admin" autocomplete="off"></div>
+                    <button type="submit" id="btn-save-pw" class="btn-primary"><i class="fas fa-key"></i> Ganti Kata Sandi</button>
+                    <div class="grid grid-cols-2 gap-3 pt-2">
+                        <button type="button" data-act="logout" class="btn-ghost"><i class="fas fa-sign-out-alt"></i> Keluar</button>
+                        <button type="button" data-act="logout-all" class="btn-ghost text-red-600"><i class="fas fa-user-slash"></i> Keluar semua perangkat</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <!-- Form menu -->
+        <div id="menu-modal" class="modal z-[230]" aria-hidden="true">
+            <div class="modal-backdrop" data-act="close-modal"></div>
+            <form id="menu-form" class="modal-panel md:max-w-md max-h-[92vh] bg-white" novalidate>
+                <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center shrink-0">
+                    <h2 id="menu-form-title" class="text-lg font-bold text-gray-800">Tambah Menu</h2>
+                    <button type="button" data-act="close-modal" class="icon-btn" aria-label="Tutup"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="p-5 overflow-y-auto flex-1 custom-scrollbar space-y-4">
+                    <input type="hidden" id="mf-id">
+                    <div><label for="mf-name" class="lbl">Nama Menu</label><input id="mf-name" maxlength="80" class="input-admin" required></div>
+                    <div><label for="mf-desc" class="lbl">Deskripsi Singkat</label><input id="mf-desc" maxlength="300" class="input-admin"></div>
+                    <div class="flex gap-3">
+                        <div class="flex-1"><label for="mf-price" class="lbl">Harga (Angka)</label><input id="mf-price" inputmode="numeric" class="input-admin" placeholder="15000" required></div>
+                        <div class="flex-1"><label for="mf-cat" class="lbl">Kategori</label>
+                            <select id="mf-cat" class="input-admin"><option>Makanan</option><option>Minuman</option><option>Snack</option><option>Catering</option></select></div>
+                    </div>
+                    <label class="flex items-center justify-between gap-3 bg-gray-50 border border-gray-200 rounded-xl p-3 cursor-pointer">
+                        <span class="text-sm font-semibold text-gray-700">Tersedia (tidak habis)</span>
+                        <input type="checkbox" id="mf-available" class="switch" checked>
+                    </label>
+                    <div>
+                        <label class="lbl">Gambar (unggah atau URL)</label>
+                        <input type="file" id="mf-file" accept="image/*" class="file-input mb-2">
+                        <input id="mf-image" class="input-admin" placeholder="Atau tempel URL gambar https://…">
+                        <img id="mf-preview" src="" alt="" class="hidden mt-3 h-32 w-auto object-cover rounded-lg border border-gray-200 shadow-sm">
+                    </div>
+                </div>
+                <div class="p-5 border-t border-gray-100 shrink-0"><button type="submit" id="btn-save-menu" class="btn-primary"><i class="fas fa-save"></i> Simpan ke Cloud</button></div>
+            </form>
+        </div>
+
+        <!-- Form berita -->
+        <div id="news-form-modal" class="modal z-[230]" aria-hidden="true">
+            <div class="modal-backdrop" data-act="close-modal"></div>
+            <form id="news-form" class="modal-panel md:max-w-md max-h-[92vh] bg-white" novalidate>
+                <div class="px-5 py-4 border-b border-gray-100 flex justify-between items-center shrink-0">
+                    <h2 id="news-form-title" class="text-lg font-bold text-gray-800">Tambah Berita</h2>
+                    <button type="button" data-act="close-modal" class="icon-btn" aria-label="Tutup"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="p-5 overflow-y-auto flex-1 custom-scrollbar space-y-4">
+                    <input type="hidden" id="nf-id">
+                    <div><label for="nf-title" class="lbl">Judul Berita/Promo</label><input id="nf-title" maxlength="150" class="input-admin" required></div>
+                    <div><label for="nf-date" class="lbl">Tanggal (Cth: 17 Agustus 2026)</label><input id="nf-date" maxlength="40" class="input-admin"></div>
+                    <div>
+                        <label class="lbl">Gambar Header (unggah atau URL)</label>
+                        <input type="file" id="nf-file" accept="image/*" class="file-input mb-2">
+                        <input id="nf-image" class="input-admin" placeholder="Atau tempel URL gambar https://…">
+                        <img id="nf-preview" src="" alt="" class="hidden mt-3 h-32 w-auto object-cover rounded-lg border border-gray-200 shadow-sm">
+                    </div>
+                    <div><label for="nf-content" class="lbl">Isi Berita</label><textarea id="nf-content" rows="5" maxlength="5000" class="input-admin" required></textarea></div>
+                </div>
+                <div class="p-5 border-t border-gray-100 shrink-0"><button type="submit" id="btn-save-news" class="btn-primary !bg-blue-500 hover:!bg-blue-600 !shadow-blue-500/30"><i class="fas fa-save"></i> Simpan ke Cloud</button></div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

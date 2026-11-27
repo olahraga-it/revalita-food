@@ -1,0 +1,22 @@
+{
+  "name": "Revalita Food & Drink",
+  "short_name": "Revalita",
+  "description": "Pesan menu Revalita Food And Drink untuk take away. Bayar QRIS, kirim pesanan lewat WhatsApp.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f9fafb",
+  "theme_color": "#ea580c",
+  "lang": "id",
+  "categories": ["food", "shopping"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Panel Admin", "short_name": "Admin", "url": "./#admin", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
